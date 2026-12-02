@@ -1,0 +1,54 @@
+NOTICE:  index "idx_reservations_dates" does not exist, skipping
+NOTICE:  index "idx_res_out_in" does not exist, skipping
+NOTICE:  index "idx_reservations_checkout" does not exist, skipping
+##### BEFORE (no secondary indexes), 300,000 reservations
+Gather (actual rows=0 loops=1)
+  Workers Planned: 1
+  Workers Launched: 1
+  Buffers: shared hit=4209
+  ->  Parallel Hash Join (actual rows=0 loops=2)
+        Hash Cond: (rr.reservation_id = r.reservation_id)
+        Buffers: shared hit=4209
+        ->  Parallel Seq Scan on reservation_rooms rr (actual rows=3002 loops=2)
+              Filter: (room_id = 7)
+              Rows Removed by Filter: 147026
+              Buffers: shared hit=1328
+        ->  Parallel Hash (actual rows=722 loops=2)
+              Buckets: 8192  Batches: 1  Memory Usage: 160kB
+              Buffers: shared hit=2805
+              ->  Parallel Seq Scan on reservations r (actual rows=722 loops=2)
+                    Filter: (((status)::text <> 'cancelled'::text) AND (check_in_date < '2026-12-24'::date) AND (check_out_date > '2026-12-20'::date))
+                    Rows Removed by Filter: 149304
+                    Buffers: shared hit=2805
+Planning:
+  Buffers: shared hit=213
+Planning Time: 1.026 ms
+Execution Time: 28.172 ms
+
+##### AFTER (idx_resrooms_room + idx_reservations_checkout)
+Hash Join (actual rows=0 loops=1)
+  Hash Cond: (r.reservation_id = rr.reservation_id)
+  Buffers: shared hit=2883
+  ->  Bitmap Heap Scan on reservations r (actual rows=1443 loops=1)
+        Recheck Cond: (check_out_date > '2026-12-20'::date)
+        Filter: (((status)::text <> 'cancelled'::text) AND (check_in_date < '2026-12-24'::date))
+        Rows Removed by Filter: 3742
+        Heap Blocks: exact=1541
+        Buffers: shared hit=1547
+        ->  Bitmap Index Scan on idx_reservations_checkout (actual rows=5185 loops=1)
+              Index Cond: (check_out_date > '2026-12-20'::date)
+              Buffers: shared hit=6
+  ->  Hash (actual rows=6004 loops=1)
+        Buckets: 8192  Batches: 1  Memory Usage: 276kB
+        Buffers: shared hit=1336
+        ->  Bitmap Heap Scan on reservation_rooms rr (actual rows=6004 loops=1)
+              Recheck Cond: (room_id = 7)
+              Heap Blocks: exact=1328
+              Buffers: shared hit=1336
+              ->  Bitmap Index Scan on idx_resrooms_room (actual rows=6004 loops=1)
+                    Index Cond: (room_id = 7)
+                    Buffers: shared hit=8
+Planning:
+  Buffers: shared hit=259
+Planning Time: 0.812 ms
+Execution Time: 8.561 ms

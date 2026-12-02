@@ -1,0 +1,28 @@
+digraph A {
+  rankdir=LR; splines=true; nodesep=0.5; ranksep=0.9; pad=0.3;
+  node [shape=box, style="rounded,filled", fontname="Helvetica", fontsize=12, margin="0.2,0.12", color="#34495e"];
+  edge [fontname="Helvetica", fontsize=10, color="#34495e"];
+
+  subgraph cluster_client { label="Client"; fontname="Helvetica-Bold"; style=dashed; color="#95a5a6";
+    browser [label="Web browser\nHTML + CSS + small JS\n(forms, QR page polling)", fillcolor="#e8f1fb"];
+    phone   [label="Guest's phone\n(scans the payment QR)", fillcolor="#e8f1fb"];
+  }
+  subgraph cluster_server { label="Server (Python 3 + Flask, app.py)"; fontname="Helvetica-Bold"; style=dashed; color="#95a5a6";
+    routes [label="Routes / controllers\n/search /book /pay /my /admin/...", fillcolor="#d9f2ee"];
+    auth   [label="Authentication & authorization\nsession cookie, PBKDF2 hashes,\n@login_required / @admin_required", fillcolor="#d9f2ee"];
+    tpl    [label="Jinja templates\n(guest layout, admin layout)", fillcolor="#d9f2ee"];
+    qr     [label="miniqr.py\nQR-code generator (SVG)", fillcolor="#d9f2ee"];
+    drv    [label="psycopg2\nparameterised SQL, transactions", fillcolor="#d9f2ee"];
+  }
+  subgraph cluster_db { label="Database server"; fontname="Helvetica-Bold"; style=dashed; color="#95a5a6";
+    pg [label="PostgreSQL\n13 tables, PK / FK / CHECK\n4 indexes, 2 views\n3 functions, 2 triggers", fillcolor="#fdf0d5"];
+  }
+
+  browser -> routes [label="HTTP request"];
+  phone   -> routes [label="HTTP (QR link)"];
+  routes -> auth;
+  routes -> tpl;
+  routes -> qr;
+  routes -> drv [label="SQL"];
+  drv -> pg [label="TCP 5432"];
+}

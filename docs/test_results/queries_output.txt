@@ -1,0 +1,52 @@
+=== Q1. Financial result per hotel: booked amount, paid amount and debt (uses view v_reservation_details)
+          hotel          |  city  | reservations |   booked   |    paid    | outstanding | paid_pct 
+-------------------------+--------+--------------+------------+------------+-------------+----------
+ Hilton Astana           | Astana |           10 | 2983000.00 | 2029600.00 |   953400.00 |     68.0
+ The Ritz-Carlton Almaty | Almaty |            8 | 2943000.00 | 2341700.00 |   601300.00 |     79.6
+ Rixos Almaty            | Almaty |            6 | 2389000.00 | 1855600.00 |   533400.00 |     77.7
+ Radisson Hotel Astana   | Astana |            5 | 1929000.00 | 1441800.00 |   487200.00 |     74.7
+ Rixos President Astana  | Astana |            3 | 1261000.00 | 1261000.00 |        0.00 |    100.0
+(5 rows)
+
+=== Q2. Loyal guests: at least 2 completed stays, with nights spent and money paid
+     full_name     | stays | nights | paid_total 
+-------------------+-------+--------+------------
+ Li Wei            |     2 |      6 | 1003000.00
+ Elena Pak         |     2 |      9 |  835000.00
+ Zarina Yessenova  |     2 |     12 |  781000.00
+ Daniyar Tleubayev |     2 |     10 |  710000.00
+ John Miller       |     2 |     10 |  588000.00
+ Dauren Sarsenov   |     2 |      3 |  369000.00
+(6 rows)
+
+=== Q3. Most popular room type in every hotel (CTE + window function RANK)
+          hotel          | room_type | bookings 
+-------------------------+-----------+----------
+ Radisson Hotel Astana   | Suite     |        4
+ The Ritz-Carlton Almaty | Superior  |        4
+ Hilton Astana           | Family    |        3
+ Hilton Astana           | Superior  |        3
+ Hilton Astana           | Standard  |        3
+ Rixos Almaty            | Family    |        3
+(6 rows)
+
+=== Q4. Free rooms in a city for given dates, cheapest first (correlated NOT EXISTS; used by the search page)
+          hotel          | room_number | room_type | capacity | price_per_night 
+-------------------------+-------------+-----------+----------+-----------------
+ Hotel Kazakhstan        | 101         | Standard  |        2 |        28000.00
+ Rixos Almaty            | 101         | Standard  |        2 |        28000.00
+ The Ritz-Carlton Almaty | 101         | Standard  |        2 |        28000.00
+ Hotel Kazakhstan        | 102         | Superior  |        2 |        38000.00
+ Rixos Almaty            | 102         | Superior  |        2 |        38000.00
+(5 rows)
+
+=== Q5. Revenue of extra services and the share of each service (window SUM() OVER ())
+       name       | units_sold |  revenue  | share_pct 
+------------------+------------+-----------+-----------
+ Spa visit        |         10 | 150000.00 |      22.8
+ City excursion   |          7 | 140000.00 |      21.3
+ Airport transfer |          9 | 108000.00 |      16.4
+ Late check-out   |         12 |  96000.00 |      14.6
+ Breakfast        |         14 |  70000.00 |      10.6
+(5 rows)
+

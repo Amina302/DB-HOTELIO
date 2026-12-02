@@ -1,0 +1,48 @@
+digraph ER {
+  graph [rankdir=LR, splines=true, nodesep=0.35, ranksep=1.1, fontname="Helvetica", pad=0.3, bgcolor=white];
+  node  [shape=plain, fontname="Helvetica", fontsize=10];
+  edge  [fontname="Helvetica", fontsize=9, color="#34495e", dir=both, arrowsize=0.8];
+
+  Hotels [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Hotels</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> hotel_id</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR><TR><TD ALIGN="LEFT">address</TD></TR><TR><TD ALIGN="LEFT">city</TD></TR>
+   <TR><TD ALIGN="LEFT">stars  <I>CHECK 1..5</I></TD></TR><TR><TD ALIGN="LEFT">phone</TD></TR><TR><TD ALIGN="LEFT">image_url</TD></TR></TABLE>>];
+  Employees [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Employees</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> employee_id</TD></TR><TR><TD ALIGN="LEFT">full_name</TD></TR><TR><TD ALIGN="LEFT">position</TD></TR><TR><TD ALIGN="LEFT">phone</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> hotel_id</TD></TR></TABLE>>];
+  RoomTypes [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>RoomTypes</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> room_type_id</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR><TR><TD ALIGN="LEFT">capacity  <I>CHECK &gt; 0</I></TD></TR><TR><TD ALIGN="LEFT">price_per_night  <I>CHECK &gt;= 0</I></TD></TR><TR><TD ALIGN="LEFT">description</TD></TR></TABLE>>];
+  Rooms [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Rooms</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> room_id</TD></TR><TR><TD ALIGN="LEFT">room_number  <I>UNIQUE (hotel, number)</I></TD></TR><TR><TD ALIGN="LEFT">floor</TD></TR><TR><TD ALIGN="LEFT">status  <I>CHECK</I></TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> hotel_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> room_type_id</TD></TR></TABLE>>];
+  Reservation_Rooms [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0e7c7b"><FONT COLOR="white"><B>Reservation_Rooms</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK, FK</B> reservation_id</TD></TR><TR><TD ALIGN="LEFT"><B>PK, FK</B> room_id</TD></TR><TR><TD ALIGN="LEFT"><I>trigger: no double booking</I></TD></TR></TABLE>>];
+  Reservations [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Reservations</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> reservation_id</TD></TR><TR><TD ALIGN="LEFT">check_in_date</TD></TR><TR><TD ALIGN="LEFT">check_out_date  <I>CHECK &gt; check_in</I></TD></TR><TR><TD ALIGN="LEFT">status  <I>CHECK</I></TD></TR><TR><TD ALIGN="LEFT">total_price  <I>CHECK &gt;= 0</I></TD></TR><TR><TD ALIGN="LEFT">created_at</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> guest_id</TD></TR></TABLE>>];
+  Guests [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Guests</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> guest_id</TD></TR><TR><TD ALIGN="LEFT">full_name</TD></TR><TR><TD ALIGN="LEFT">email  <I>UNIQUE, CHECK</I></TD></TR><TR><TD ALIGN="LEFT">phone</TD></TR><TR><TD ALIGN="LEFT">passport_number  <I>UNIQUE</I></TD></TR><TR><TD ALIGN="LEFT">date_of_birth</TD></TR></TABLE>>];
+  Users [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Users</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> user_id</TD></TR><TR><TD ALIGN="LEFT">email  <I>UNIQUE</I></TD></TR><TR><TD ALIGN="LEFT">password_hash</TD></TR><TR><TD ALIGN="LEFT">role  <I>CHECK guest/admin</I></TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> guest_id  <I>UNIQUE</I></TD></TR><TR><TD ALIGN="LEFT">created_at</TD></TR></TABLE>>];
+  Payments [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Payments</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> payment_id</TD></TR><TR><TD ALIGN="LEFT">amount  <I>CHECK &gt; 0</I></TD></TR><TR><TD ALIGN="LEFT">payment_method  <I>CHECK</I></TD></TR><TR><TD ALIGN="LEFT">payment_date</TD></TR><TR><TD ALIGN="LEFT">status  <I>CHECK</I></TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> reservation_id</TD></TR></TABLE>>];
+  Transactions [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Transactions</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> transaction_id</TD></TR><TR><TD ALIGN="LEFT">tx_code  <I>UNIQUE</I></TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> reservation_id</TD></TR><TR><TD ALIGN="LEFT">method / amount / status</TD></TR><TR><TD ALIGN="LEFT">created_at, paid_at</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> payment_id</TD></TR></TABLE>>];
+  Services [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0f2b46"><FONT COLOR="white"><B>Services</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> service_id</TD></TR><TR><TD ALIGN="LEFT">name</TD></TR><TR><TD ALIGN="LEFT">price  <I>CHECK &gt;= 0</I></TD></TR></TABLE>>];
+  Reservation_Services [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#0e7c7b"><FONT COLOR="white"><B>Reservation_Services</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK, FK</B> reservation_id</TD></TR><TR><TD ALIGN="LEFT"><B>PK, FK</B> service_id</TD></TR><TR><TD ALIGN="LEFT">quantity  <I>CHECK &gt; 0</I></TD></TR></TABLE>>];
+  Reservation_Status_Log [label=<<TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="3"><TR><TD BGCOLOR="#7a5300"><FONT COLOR="white"><B>Reservation_Status_Log</B></FONT></TD></TR>
+   <TR><TD ALIGN="LEFT"><B>PK</B> log_id</TD></TR><TR><TD ALIGN="LEFT"><B>FK</B> reservation_id</TD></TR><TR><TD ALIGN="LEFT">old_status, new_status</TD></TR><TR><TD ALIGN="LEFT">changed_at, changed_by</TD></TR></TABLE>>];
+
+  // parent (one) -> child (many):  tail = one side, head = crow's foot
+  Hotels -> Rooms        [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Hotels -> Employees    [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  RoomTypes -> Rooms     [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Rooms -> Reservation_Rooms        [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Reservations -> Reservation_Rooms [arrowtail=tee, arrowhead=crow, label="1 : N\n(M:N Rooms)"];
+  Reservations -> Reservation_Services [arrowtail=tee, arrowhead=crow, label="1 : N\n(M:N Services)"];
+  Services -> Reservation_Services  [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Guests -> Reservations [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Guests -> Users        [arrowtail=tee, arrowhead=teeodot, label="1 : 0..1"];
+  Reservations -> Payments     [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Reservations -> Transactions [arrowtail=tee, arrowhead=crow, label="1 : N"];
+  Payments -> Transactions     [arrowtail=tee, arrowhead=crowodot, label="1 : 0..N"];
+  Reservations -> Reservation_Status_Log [arrowtail=tee, arrowhead=crow, label="1 : N"];
+}

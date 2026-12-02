@@ -1,0 +1,69 @@
+BEGIN
+--- TEST 1: trigger trg_double_booking rejects an overlapping booking
+psql:08_tests.sql:28: NOTICE:  PASS: Room 5 is already booked between 2026-12-20 and 2026-12-24
+DO
+--- TEST 2: a booking for free dates is accepted and logged
+psql:08_tests.sql:41: NOTICE:  PASS: reservation 52 created, audit rows: 1
+DO
+--- TEST 3: status change is written to the audit log (trg_reservation_status_log)
+UPDATE 1
+ reservation_id | old_status | new_status 
+----------------+------------+------------
+             51 |            | pending
+             52 |            | pending
+             52 | pending    | confirmed
+(3 rows)
+
+--- TEST 4: cancelled reservation frees the room again
+ free_before 
+-------------
+ f
+(1 row)
+
+UPDATE 1
+ free_after_cancel 
+-------------------
+ t
+(1 row)
+
+--- TEST 5: fn_reservation_total equals stored total_price
+ reservation_id | total_price | recalculated 
+----------------+-------------+--------------
+              1 |    88000.00 |     88000.00
+              2 |   116000.00 |    116000.00
+              3 |   762000.00 |    762000.00
+(3 rows)
+
+--- TEST 6: fn_cancel_expired_reservations(24)
+INSERT 0 1
+ cancelled_now 
+---------------
+             1
+(1 row)
+
+ reservation_id |  status   
+----------------+-----------
+           9001 | cancelled
+(1 row)
+
+--- TEST 7: CHECK constraints reject invalid data
+psql:08_tests.sql:82: NOTICE:  PASS: new row for relation "reservations" violates check constraint "chk_reservation_status"
+psql:08_tests.sql:82: NOTICE:  PASS: new row for relation "payments" violates check constraint "payments_amount_check"
+psql:08_tests.sql:82: NOTICE:  PASS: new row for relation "reservations" violates check constraint "reservations_check"
+DO
+--- TEST 8: views
+ reservation_id |       guest       |          hotel          |   city   |  rooms   | check_in_date | check_out_date | nights |  status   | total_price | paid_amount |  balance  
+----------------+-------------------+-------------------------+----------+----------+---------------+----------------+--------+-----------+-------------+-------------+-----------
+              1 | Aigerim Nurlanova | Hilton Istanbul Bomonti | Istanbul | 102      | 2026-03-10    | 2026-03-12     |      2 | completed |    88000.00 |    88000.00 |      0.00
+              2 | Dauren Sarsenov   | Hilton Istanbul Bomonti | Istanbul | 102, 202 | 2026-09-08    | 2026-09-09     |      1 | completed |   116000.00 |   116000.00 |      0.00
+              3 | Madina Bekova     | Rixos Almaty            | Almaty   | 202, 301 | 2026-12-19    | 2026-12-23     |      4 | confirmed |   762000.00 |   228600.00 | 533400.00
+(3 rows)
+
+          hotel          |  city  | rooms | active_reservations | booked_revenue 
+-------------------------+--------+-------+---------------------+----------------
+ The Ritz-Carlton Almaty | Almaty |     5 |                   8 |     4382000.00
+ Rixos Almaty            | Almaty |     5 |                   6 |     3643000.00
+ Hilton Astana           | Astana |     5 |                  10 |     3551000.00
+(3 rows)
+
+ROLLBACK
